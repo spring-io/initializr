@@ -24,6 +24,7 @@ import io.spring.initializr.generator.language.java.JavaLanguage;
 import io.spring.initializr.generator.packaging.war.WarPackaging;
 import io.spring.initializr.generator.project.ProjectDescription;
 import io.spring.initializr.generator.project.ProjectGenerationConfiguration;
+import io.spring.initializr.generator.project.contributor.SingleResourceProjectContributor;
 import io.spring.initializr.generator.spring.build.BuildCustomizer;
 import io.spring.initializr.generator.spring.util.LambdaSafe;
 import io.spring.initializr.metadata.InitializrMetadata;
@@ -125,6 +126,11 @@ public class GradleProjectGenerationConfiguration {
 	public GradleBuildProjectContributor gradleKtsBuildProjectContributor(KotlinDslGradleBuildWriter buildWriter,
 			GradleBuild build) {
 		return new GradleBuildProjectContributor(buildWriter, build, this.indentingWriterFactory, "build.gradle.kts");
+	}
+
+	@Bean
+	public SingleResourceProjectContributor gradlePropertiesContributor() {
+		return new SingleResourceProjectContributor("gradle.properties", "classpath:gradle/gradle.properties");
 	}
 
 	/**

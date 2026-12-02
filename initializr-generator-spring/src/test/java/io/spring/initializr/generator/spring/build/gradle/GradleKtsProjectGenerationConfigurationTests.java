@@ -97,6 +97,16 @@ class GradleKtsProjectGenerationConfigurationTests {
 	}
 
 	@Test
+	void gradlePropertiesIsContributedWhenGeneratingGradleProject() {
+		MutableProjectDescription description = new MutableProjectDescription();
+		description.setPlatformVersion(Version.parse("4.0.0"));
+		description.setLanguage(new JavaLanguage());
+		ProjectStructure project = this.projectTester.generate(description);
+		assertThat(project).textFile("gradle.properties")
+			.contains("org.gradle.caching=true", "org.gradle.parallel=true", "org.gradle.tooling.parallel=true");
+	}
+
+	@Test
 	void buildDotGradleDotKtsIsContributedWhenGeneratingGradleKtsProject() {
 		MutableProjectDescription description = new MutableProjectDescription();
 		description.setPlatformVersion(Version.parse("2.4.0"));
