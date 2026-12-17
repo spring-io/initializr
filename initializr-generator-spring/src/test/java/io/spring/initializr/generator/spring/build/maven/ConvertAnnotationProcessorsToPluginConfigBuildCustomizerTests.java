@@ -420,6 +420,53 @@ class ConvertAnnotationProcessorsToPluginConfigBuildCustomizerTests {
 
 	}
 
+	@Test
+	void annotationProcessorsAreSorted() throws IOException {
+		MavenBuild build = new MavenBuild();
+		build.dependencies()
+			.add("configuration-processor",
+					Dependency.withCoordinates("org.springframework.boot", "spring-boot-configuration-processor")
+						.scope(DependencyScope.ANNOTATION_PROCESSOR));
+		build.dependencies()
+			.add("processor-z", Dependency.withCoordinates("com.example", "processor-z")
+				.scope(DependencyScope.ANNOTATION_PROCESSOR));
+		build.dependencies()
+			.add("lombok", Dependency.withCoordinates("org.projectlombok", "lombok")
+				.scope(DependencyScope.ANNOTATION_PROCESSOR));
+		build.dependencies()
+			.add("processor-a", Dependency.withCoordinates("com.example", "processor-a")
+				.scope(DependencyScope.ANNOTATION_PROCESSOR));
+		build.dependencies()
+			.add("autoconfigure-processor",
+					Dependency.withCoordinates("org.springframework.boot", "spring-boot-autoconfigure-processor")
+						.scope(DependencyScope.ANNOTATION_PROCESSOR));
+		this.customizer.customize(build);
+		String pom = generatePom(build);
+		assertThat(pom).containsIgnoringWhitespaces("""
+				<annotationProcessorPaths>
+					<path>
+						<groupId>org.springframework.boot</groupId>
+						<artifactId>spring-boot-autoconfigure-processor</artifactId>
+					</path>
+					<path>
+						<groupId>com.example</groupId>
+						<artifactId>processor-a</artifactId>
+					</path>
+					<path>
+						<groupId>com.example</groupId>
+						<artifactId>processor-z</artifactId>
+					</path>
+					<path>
+						<groupId>org.projectlombok</groupId>
+						<artifactId>lombok</artifactId>
+					</path>
+					<path>
+						<groupId>org.springframework.boot</groupId>
+						<artifactId>spring-boot-configuration-processor</artifactId>
+					</path>
+				</annotationProcessorPaths>""");
+	}
+
 	private String generatePom(MavenBuild build) throws IOException {
 		StringWriter writer = new StringWriter();
 		new MavenBuildProjectContributor(build, IndentingWriterFactory.withDefaultSettings()).writeBuild(writer);

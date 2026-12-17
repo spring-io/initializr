@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import io.spring.initializr.generator.buildsystem.Dependency;
+import io.spring.initializr.generator.buildsystem.DependencyComparator;
 import io.spring.initializr.generator.buildsystem.maven.MavenBuild;
 import io.spring.initializr.generator.buildsystem.maven.MavenPluginContainer;
 import io.spring.initializr.generator.language.Language;
@@ -113,7 +114,8 @@ class ConvertAnnotationProcessorsToPluginConfigBuildCustomizer implements BuildC
 
 	private List<Dependency> sortAnnotationProcessors(List<DependencyWithId> annotationProcessors) {
 		return annotationProcessors.stream()
-			.sorted(Comparator.comparing(this::getAnnotationProcessorOrder))
+			.sorted(Comparator.comparing(this::getAnnotationProcessorOrder)
+				.thenComparing(DependencyWithId::dependency, DependencyComparator.INSTANCE))
 			.map(DependencyWithId::dependency)
 			.toList();
 	}
