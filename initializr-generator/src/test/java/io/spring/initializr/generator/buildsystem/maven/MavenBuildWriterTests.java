@@ -679,6 +679,25 @@ class MavenBuildWriterTests {
 	}
 
 	@Test
+	void pomWithPluginConfigurationWithCdata() {
+		MavenBuild build = new MavenBuild();
+		build.settings().coordinates("com.example.demo", "demo");
+		String content = "Copyright <Example> & contributors\nLiteral CDATA terminator: ]]>";
+		build.plugins()
+			.add("com.diffplug.spotless", "spotless-maven-plugin",
+					(plugin) -> plugin.configuration((configuration) -> configuration.add("licenseHeader",
+							(licenseHeader) -> licenseHeader.addCdata("content", content)
+								.add("plainText", "<Example> & contributors"))));
+		String xml = writePom(new MavenBuildWriter(), build);
+		assertThat(xml).contains("<content><![CDATA[Copyright <Example> & contributors",
+				"Literal CDATA terminator: ]]]]><![CDATA[>]]></content>",
+				"<plainText>&lt;Example&gt; &amp; contributors</plainText>");
+		NodeAssert header = new NodeAssert(xml).nodeAtPath("/project/build/plugins/plugin/configuration/licenseHeader");
+		assertThat(header).textAtPath("content").isEqualTo(content);
+		assertThat(header).textAtPath("plainText").isEqualTo("<Example> & contributors");
+	}
+
+	@Test
 	void pomWithPluginWithExecution() {
 		MavenBuild build = new MavenBuild();
 		build.settings().coordinates("com.example.demo", "demo");

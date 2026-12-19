@@ -29,6 +29,7 @@ import io.spring.initializr.generator.buildsystem.PropertyContainer;
 import io.spring.initializr.generator.buildsystem.maven.MavenDistributionManagement.DeploymentRepository;
 import io.spring.initializr.generator.buildsystem.maven.MavenDistributionManagement.Relocation;
 import io.spring.initializr.generator.buildsystem.maven.MavenDistributionManagement.Site;
+import io.spring.initializr.generator.buildsystem.maven.MavenPlugin.Cdata;
 import io.spring.initializr.generator.buildsystem.maven.MavenPlugin.Configuration;
 import io.spring.initializr.generator.buildsystem.maven.MavenPlugin.Execution;
 import io.spring.initializr.generator.buildsystem.maven.MavenPlugin.Setting;
@@ -439,6 +440,11 @@ public class MavenBuildWriter {
 	private void writeSetting(IndentingWriter writer, Setting setting) {
 		if (setting.getValue() instanceof String) {
 			writeSingleElement(writer, setting.getName(), setting.getValue());
+		}
+		else if (setting.getValue() instanceof Cdata cdata) {
+			// Split any embedded CDATA terminator across two sections.
+			String content = cdata.value().replace("]]>", "]]]]><![CDATA[>");
+			writer.println("<%s><![CDATA[%s]]></%s>".formatted(setting.getName(), content, setting.getName()));
 		}
 		else if (setting.getValue() instanceof List<?> list) {
 			writeCollectionElement(writer, setting.getName(), (List<Setting>) list, this::writeSetting);

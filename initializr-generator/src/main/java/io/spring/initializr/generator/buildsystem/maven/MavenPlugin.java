@@ -368,6 +368,17 @@ public class MavenPlugin {
 		}
 
 		/**
+		 * Add the specified parameter with a value written as XML CDATA.
+		 * @param name the name of the parameter
+		 * @param value the text to enclose in CDATA
+		 * @return this for method chaining
+		 */
+		public ConfigurationBuilder addCdata(String name, String value) {
+			this.settings.add(new Setting(name, new Cdata(value)));
+			return this;
+		}
+
+		/**
 		 * Add the specified parameter with a nested structure.
 		 * @param name the name of the parameter
 		 * @param consumer a consumer to further configure the parameter
@@ -485,6 +496,9 @@ public class MavenPlugin {
 			return this.value;
 		}
 
+	}
+
+	record Cdata(String value) {
 	}
 
 	/**
